@@ -1,0 +1,39 @@
+# ---- Rust / Build ----
+/target
+**/*.rs.bk
+.DS_Store
+.env
+/logs
+/data
+.vscode/
+
+# ---- Python / Pet Runtime & Personal Data (NEVER commit) ----
+__pycache__/
+*.pyc
+pet/data/
+pet/runtime/
+pet/.venv/
+backup/
+pet/assets/clips/
+pet/assets/*.webm
+pet/assets/dict.db
+pet/assets/cedict.gz
+pet/assets/icon.old.png
+
+# ---- Binaries, Databases, Logs & Personal Exports ----
+*.exe
+*.dll
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.jsonl
+*.log
+words.tsv
+my-words.tsv
+user-*.tsv
+bond.json
+config.json
+*.lock
+!Cargo.lock
+!pet/uv.lock

@@ -1,0 +1,93 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/bbf-core",
+    "crates/bbf-dictionary",
+    "crates/bbf-translate",
+    "crates/bbf-learning",
+    "crates/bbf-platform",
+    "crates/bbf-predict",
+    "crates/bbf-lm",
+    "crates/bbf-format",
+    "crates/bbf-neural",
+    "crates/bbf-render",
+    "crates/bbf-code",
+    "crates/bamboo-slip",
+    "crates/bamboo-slip-i18n",
+    "apps/windows/server",
+    "apps/windows/tsf",
+    "apps/settings",
+    "apps/cli",
+    "tools/dict-convert",
+    "tools/gloss-gen",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Zukunft39/BigBlueFishIME"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[workspace.dependencies]
+# 内部 crate
+bbf-core = { path = "crates/bbf-core" }
+bbf-dictionary = { path = "crates/bbf-dictionary" }
+bbf-translate = { path = "crates/bbf-translate" }
+bbf-learning = { path = "crates/bbf-learning" }
+bbf-platform = { path = "crates/bbf-platform" }
+bbf-predict = { path = "crates/bbf-predict" }
+bbf-lm = { path = "crates/bbf-lm" }
+bbf-format = { path = "crates/bbf-format" }
+bbf-neural = { path = "crates/bbf-neural" }
+bbf-render = { path = "crates/bbf-render" }
+bbf-code = { path = "crates/bbf-code" }
+# 自绘 UI 引擎：候选窗、状态条与设置程序共用
+bamboo-slip = { path = "crates/bamboo-slip" }
+bamboo-slip-i18n = { path = "crates/bamboo-slip-i18n" }
+
+# 外部依赖统一在此定版本，子 crate 一律 `xxx.workspace = true`
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.20"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing-appender = "0.2.5"
+dotenvy = "0.15.7"
+clap = { version = "4.6.6", features = ["derive", "env"] }
+serde_json = "1.0.151"
+toml = "1.1.5"
+toml_edit = "0.25"
+jiff = "0.2.35"
+foldhash = "0.2.0"
+ferrous-opencc = { version = "0.4.0", default-features = false, features = ["s2t-conversion"] }
+memmap2 = "0.9"
+zerocopy = { version = "0.8", features = ["derive"] }
+
+# 本地神经语言模型推理（字级 Transformer，权重 safetensors）
+candle-core = "0.11.0"
+candle-nn = "0.11.0"
+
+# 云联想：OpenAI 兼容接口客户端与异步运行时
+async-openai = { version = "0.42.0", default-features = false, features = ["chat-completion", "byot", "middleware"] }
+reqwest = { version = "0.13", default-features = false }
+uuid = { version = "1.26", features = ["v4", "v7"] }
+vi = "0.8.0"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+tokio = { version = "1.53.1", features = ["rt", "time"] }
+
+# 自绘引擎 bamboo-slip 的栅格、文字、布局与窗口宿主
+tiny-skia = "0.12.0"
+cosmic-text = { version = "0.19.0", default-features = false, features = ["std", "swash"] }
+zeno = { version = "0.3.3", default-features = false }
+taffy = { version = "0.15.0", default-features = false, features = ["std", "taffy_tree", "flexbox", "grid"] }
+winit = "0.30.13"
+softbuffer = "0.4.8"
+arboard = { version = "3.6.1", default-features = false }
+png = "0.18.1"
+
+# Windows 平台层
+embed-manifest = "1.4.0"
+windows-registry = "0.6.1"

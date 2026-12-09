@@ -1,0 +1,476 @@
+# 专业与兴趣词表：中文<TAB>英文[<TAB>第二个英文]。# 开头是注释。只补释义表里没有的词，不改已有的。
+# == 输入法与本项目 ==
+词库	lexicon	word bank
+候选词	candidate word
+桌宠	desktop pet
+单词本	vocabulary notebook
+生词本	vocabulary notebook
+组合键	key combination
+热键	hotkey
+截止日期	deadline
+逐字	verbatim	word for word
+上屏	commit text
+联想词	suggested word
+气泡提示	tooltip
+悬浮球	floating button
+释义	definition
+译词	translation equivalent
+# == 编程与软件工程 ==
+函数式编程	functional programming
+面向对象	object-oriented
+面向对象编程	object-oriented programming
+匿名函数	anonymous function
+回调函数	callback function
+高阶函数	higher-order function
+构造函数	constructor
+析构函数	destructor
+抽象类	abstract class
+接口文档	API documentation
+代码审查	code review
+代码重构	code refactoring
+单元测试	unit test
+集成测试	integration test
+回归测试	regression test
+持续集成	continuous integration
+持续部署	continuous deployment
+版本控制	version control
+代码仓库	code repository
+拉取请求	pull request
+合并冲突	merge conflict
+技术债	technical debt
+设计模式	design pattern
+单例模式	singleton pattern
+工厂模式	factory pattern
+观察者模式	observer pattern
+依赖注入	dependency injection
+控制反转	inversion of control
+微服务	microservice
+中间件	middleware
+负载均衡	load balancing
+消息队列	message queue
+分布式系统	distributed system
+高并发	high concurrency
+高可用	high availability
+容错	fault tolerance
+幂等性	idempotence
+死锁	deadlock
+竞态条件	race condition
+互斥锁	mutex
+信号量	semaphore
+协程	coroutine
+多线程	multithreading
+线程池	thread pool
+进程间通信	inter-process communication
+内存泄漏	memory leak
+垃圾回收	garbage collection
+空指针	null pointer
+野指针	dangling pointer
+栈溢出	stack overflow
+缓冲区溢出	buffer overflow
+堆内存	heap memory
+智能指针	smart pointer
+类型推断	type inference
+泛型	generics
+反射	reflection
+序列化	serialization
+反序列化	deserialization
+正则表达式	regular expression
+语法糖	syntactic sugar
+语法树	syntax tree
+抽象语法树	abstract syntax tree
+编译器	compiler
+解释器	interpreter
+链接器	linker
+汇编语言	assembly language
+机器码	machine code
+字节码	bytecode
+即时编译	just-in-time compilation
+动态链接库	dynamic-link library
+开发环境	development environment
+生产环境	production environment
+断点调试	breakpoint debugging
+日志文件	log file
+命令行	command line
+包管理器	package manager
+开源协议	open-source license
+前端	front end
+后端	back end
+全栈	full stack
+响应式布局	responsive layout
+数据库索引	database index
+事务回滚	transaction rollback
+主键	primary key
+外键	foreign key
+哈希表	hash table
+二叉树	binary tree
+红黑树	red-black tree
+链表	linked list
+优先队列	priority queue
+图论	graph theory
+动态规划	dynamic programming
+贪心算法	greedy algorithm
+分治法	divide and conquer
+回溯法	backtracking
+深度优先搜索	depth-first search
+广度优先搜索	breadth-first search
+时间复杂度	time complexity
+空间复杂度	space complexity
+操作系统	operating system
+虚拟内存	virtual memory
+文件系统	file system
+虚拟机	virtual machine
+容器化	containerization
+云计算	cloud computing
+边缘计算	edge computing
+网络协议	network protocol
+三次握手	three-way handshake
+域名解析	domain name resolution
+反向代理	reverse proxy
+跨域	cross-origin
+逆向工程	reverse engineering
+反编译	decompile
+反汇编	disassemble
+漏洞	vulnerability
+加密算法	encryption algorithm
+数字签名	digital signature
+# == 人工智能 ==
+大模型	large model
+大语言模型	large language model
+语言模型	language model
+多模态	multimodal
+多模态模型	multimodal model
+基座模型	foundation model
+预训练	pre-training
+微调	fine-tuning
+提示词	prompt
+提示工程	prompt engineering
+思维链	chain of thought
+上下文窗口	context window
+上下文学习	in-context learning
+检索增强生成	retrieval-augmented generation
+向量数据库	vector database
+词嵌入	word embedding
+嵌入向量	embedding vector
+分词器	tokenizer
+词元	token
+注意力机制	attention mechanism
+自注意力	self-attention
+交叉注意力	cross-attention
+多头注意力	multi-head attention
+位置编码	positional encoding
+残差连接	residual connection
+层归一化	layer normalization
+批归一化	batch normalization
+前馈网络	feed-forward network
+编码器	encoder
+解码器	decoder
+卷积神经网络	convolutional neural network
+循环神经网络	recurrent neural network
+图神经网络	graph neural network
+生成对抗网络	generative adversarial network
+扩散模型	diffusion model
+变分自编码器	variational autoencoder
+自编码器	autoencoder
+神经网络	neural network
+深度学习	deep learning
+机器学习	machine learning
+强化学习	reinforcement learning
+监督学习	supervised learning
+无监督学习	unsupervised learning
+自监督学习	self-supervised learning
+半监督学习	semi-supervised learning
+迁移学习	transfer learning
+元学习	meta-learning
+联邦学习	federated learning
+对比学习	contrastive learning
+模仿学习	imitation learning
+少样本学习	few-shot learning
+零样本	zero-shot
+知识蒸馏	knowledge distillation
+模型量化	model quantization
+模型剪枝	model pruning
+参数量	parameter count
+超参数	hyperparameter
+学习率	learning rate
+批大小	batch size
+损失函数	loss function
+激活函数	activation function
+目标函数	objective function
+交叉熵	cross-entropy
+梯度下降	gradient descent
+随机梯度下降	stochastic gradient descent
+反向传播	backpropagation
+梯度消失	vanishing gradient
+梯度爆炸	exploding gradient
+正则化	regularization
+过拟合	overfitting
+欠拟合	underfitting
+泛化能力	generalization ability
+训练集	training set
+验证集	validation set
+测试集	test set
+数据集	dataset
+数据标注	data annotation
+数据增强	data augmentation
+数据清洗	data cleaning
+特征工程	feature engineering
+特征提取	feature extraction
+降维	dimensionality reduction
+聚类	clustering
+决策树	decision tree
+随机森林	random forest
+支持向量机	support vector machine
+逻辑回归	logistic regression
+线性回归	linear regression
+主成分分析	principal component analysis
+朴素贝叶斯	naive Bayes
+马尔可夫链	Markov chain
+蒙特卡洛树搜索	Monte Carlo tree search
+准确率	accuracy
+精确率	precision
+召回率	recall
+混淆矩阵	confusion matrix
+基准测试	benchmark
+消融实验	ablation study
+对照实验	controlled experiment
+可解释性	interpretability	explainability
+鲁棒性	robustness
+对齐	alignment
+幻觉	hallucination
+智能体	agent
+多智能体	multi-agent
+函数调用	function calling
+工具调用	tool calling
+知识图谱	knowledge graph
+自然语言处理	natural language processing
+命名实体识别	named entity recognition
+情感分析	sentiment analysis
+机器翻译	machine translation
+文本摘要	text summarization
+文本生成	text generation
+语音识别	speech recognition
+语音合成	speech synthesis
+计算机视觉	computer vision
+目标检测	object detection
+图像分割	image segmentation
+图像识别	image recognition
+姿态估计	pose estimation
+光学字符识别	optical character recognition
+推理速度	inference speed
+显存	video memory
+算力	computing power	compute
+人机协同	human-AI collaboration
+人机交互	human-computer interaction
+# == 游戏设计 ==
+游戏设计	game design
+游戏策划	game designer
+游戏机制	game mechanics
+核心玩法	core gameplay
+核心循环	core loop
+玩法	gameplay
+关卡设计	level design
+数值策划	systems designer
+数值平衡	game balance
+难度曲线	difficulty curve
+学习曲线	learning curve
+心流	flow
+沉浸感	immersion
+代入感	sense of immersion
+成就感	sense of achievement
+正反馈	positive feedback
+负反馈	negative feedback
+反馈循环	feedback loop
+奖励机制	reward system
+成长系统	progression system
+经济系统	economy system
+战斗系统	combat system
+技能树	skill tree
+天赋树	talent tree
+装备系统	equipment system
+背包系统	inventory system
+任务系统	quest system
+主线任务	main quest
+支线任务	side quest
+对话树	dialogue tree
+多结局	multiple endings
+世界观	worldview	worldbuilding
+叙事设计	narrative design
+环境叙事	environmental storytelling
+新手引导	tutorial	onboarding
+新手教程	tutorial
+存档点	save point
+检查点	checkpoint
+快速旅行	fast travel
+开放世界	open world
+沙盒游戏	sandbox game
+角色扮演游戏	role-playing game
+动作游戏	action game
+解谜游戏	puzzle game
+冒险游戏	adventure game
+平台跳跃	platforming
+回合制	turn-based
+即时战略	real-time strategy
+第一人称射击	first-person shooter
+塔防	tower defense
+卡牌游戏	card game
+独立游戏	indie game
+视觉小说	visual novel
+养成游戏	life simulation	raising sim
+模拟经营	business simulation
+生存游戏	survival game
+恐怖游戏	horror game
+多人在线	online multiplayer
+单人模式	single-player mode
+合作模式	co-op mode
+对战模式	versus mode
+匹配机制	matchmaking
+排行榜	leaderboard
+抽卡	gacha pull
+保底	pity system
+氪金	spend money in-game
+微交易	microtransaction
+赛季通行证	season pass
+用户留存	user retention
+留存率	retention rate
+付费率	paying user rate
+玩家画像	player profile
+玩家社区	player community
+可玩性	playability
+重玩价值	replay value
+随机生成	procedural generation
+程序化生成	procedural generation
+碰撞检测	collision detection
+碰撞体	collider
+刚体	rigid body
+物理引擎	physics engine
+游戏引擎	game engine
+渲染管线	rendering pipeline
+着色器	shader
+光线追踪	ray tracing
+抗锯齿	anti-aliasing
+帧率	frame rate
+粒子特效	particle effect
+骨骼动画	skeletal animation
+动作捕捉	motion capture
+关键帧	keyframe
+精灵图	sprite sheet
+贴图	texture
+法线贴图	normal map
+建模	modeling
+角色设计	character design
+概念设计	concept art
+原画	concept art
+界面设计	UI design
+用户体验	user experience
+音效	sound effect
+背景音乐	background music
+原型	prototype
+可玩原型	playable prototype
+游戏测试	playtesting
+游戏拆解	game deconstruction
+竞品分析	competitive analysis
+行为树	behavior tree
+状态机	state machine
+寻路算法	pathfinding algorithm
+隐藏关卡	hidden level
+最终头目	final boss
+连击	combo
+暴击	critical hit
+冷却时间	cooldown
+血条	health bar
+生命值	hit points
+法力值	mana points
+经验值	experience points
+升级	level up
+增益	buff
+减益	debuff
+打击感	hit feedback
+手感	game feel
+# == 动漫 ==
+动漫	anime
+动画番剧	anime series
+番剧	anime series
+新番	new anime season
+追番	follow an anime series
+漫画家	manga artist
+轻小说	light novel
+同人	fan work
+同人志	doujinshi
+同人作品	fan work
+二次创作	derivative work
+二次元	anime subculture
+三次元	the real world
+声优	voice actor
+配音演员	voice actor
+作画	animation drawing
+分镜	storyboard
+分镜稿	storyboard
+原作	original work
+改编	adaptation
+动画化	anime adaptation
+剧场版	theatrical film
+片头曲	opening theme
+片尾曲	ending theme
+插入曲	insert song
+角色歌	character song
+主角	protagonist
+反派	villain
+配角	supporting character
+人设	character design
+立绘	character illustration
+傲娇	tsundere
+病娇	yandere
+天然呆	airheaded
+腹黑	two-faced
+萌	cute	moe
+御宅族	otaku
+宅文化	otaku culture
+手办	figurine
+周边	merchandise
+谷子	anime merchandise
+角色扮演	cosplay
+漫展	anime convention
+痛车	itasha
+圣地巡礼	anime pilgrimage
+剧透	spoiler
+弹幕	bullet comments
+字幕组	fansub group
+生肉	raw
+熟肉	subbed version
+异世界	another world
+异世界转生	reincarnation in another world
+穿越	transmigration
+后宫	harem
+百合	yuri
+日常系	slice of life
+治愈系	healing
+热血	hot-blooded
+机甲	mecha
+魔法少女	magical girl
+校园恋爱	school romance
+青梅竹马	childhood friend
+伏笔	foreshadowing
+神展开	wild plot twist
+名场面	iconic scene
+高光时刻	highlight moment
+虚拟主播	virtual YouTuber
+看板娘	mascot girl
+拟人化	personification
+表情包	meme	sticker
+安利	recommend enthusiastically
+入坑	get into a fandom
+脱坑	leave a fandom
+烂尾	have a botched ending
+完结撒花	celebrate the finale
+# == 网络与日常 ==
+内卷	cutthroat competition	rat race
+躺平	opt out of the rat race
+破防	be emotionally overwhelmed
+社恐	social anxiety
+上头	be hooked
+翻车	go wrong
+避雷	avoid pitfalls
+种草	make one want it
+拉黑	block
+白嫖	freeload
+划水	slack off
