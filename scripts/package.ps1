@@ -1,4 +1,4 @@
-# Package BigBlueFishIME into x86_64 setup .exe and portable .zip under dist/.
+﻿# Package BigBlueFishIME into x86_64 setup .exe and portable .zip under dist/.
 # ASCII-only for Windows PowerShell 5.1 compatibility.
 [CmdletBinding()]
 param(
@@ -91,7 +91,9 @@ $utf8Bom = New-Object System.Text.UTF8Encoding($true)
 $registerCmd = @"
 @echo off
 chcp 65001 >nul
-echo [BigBlueFishIME] Registering TSF DLL (requires Administrator)...
+echo [BigBlueFishIME] Registering TSF DLL (auto-elevating via UAC if needed)...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Start-Process -FilePath '%~f0' -Verb RunAs; exit 99 }"
+if errorlevel 99 exit /b 0
 icacls "%~dp0." /grant *S-1-15-2-1:(OI)(CI)RX /T /C /Q >nul 2>&1
 regsvr32 /s "%~dp0bigbluefish_tsf.dll"
 if exist "%~dp0bigbluefish_tsf-x86.dll" %SystemRoot%\SysWOW64\regsvr32.exe /s "%~dp0bigbluefish_tsf-x86.dll"
@@ -101,18 +103,9 @@ pause
 "@
 [System.IO.File]::WriteAllText((Join-Path $stage 'register-ime.cmd'), $registerCmd, (New-Object System.Text.UTF8Encoding($false)))
 
-$unregisterCmd = @"
-@echo off
-chcp 65001 >nul
-echo [BigBlueFishIME] Unregistering TSF DLL (requires Administrator)...
-taskkill /im bigbluefish-server.exe /f >nul 2>&1
-taskkill /im bigbluefish-settings.exe /f >nul 2>&1
-regsvr32 /u /s "%~dp0bigbluefish_tsf.dll"
-if exist "%~dp0bigbluefish_tsf-x86.dll" %SystemRoot%\SysWOW64\regsvr32.exe /u /s "%~dp0bigbluefish_tsf-x86.dll"
-echo Done! User data in %%APPDATA%%\BigBlueFishIME is preserved.
-pause
-"@
-[System.IO.File]::WriteAllText((Join-Path $stage 'unregister-ime.cmd'), $unregisterCmd, (New-Object System.Text.UTF8Encoding($false)))
+Copy-Item (Join-Path $Repo 'scripts\uninstall-portable.ps1') (Join-Path $stage 'uninstall-portable.ps1') -Force
+$uninstallCmd = "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0uninstall-portable.ps1`" %*`r`n"
+[System.IO.File]::WriteAllText((Join-Path $stage 'uninstall.cmd'), $uninstallCmd, (New-Object System.Text.UTF8Encoding($false)))
 
 $startServerCmd = "@echo off`r`nstart `"`" `"%~dp0bigbluefish-server.exe`"`r`n"
 [System.IO.File]::WriteAllText((Join-Path $stage 'start-server.cmd'), $startServerCmd, (New-Object System.Text.UTF8Encoding($false)))
@@ -124,9 +117,8 @@ $readmeTxt = @"
 BigBlueFishIME v$ver (Windows x86_64 Portable)
 ==============================================
 
-1. Register IME (Run as Administrator):
-   Right-click `register-ime.cmd` -> Run as administrator.
-   Then sign out and sign back in (or restart apps) and press Win + Space to select BigBlueFishIME.
+1. Register IME (Double-click `register-ime.cmd`, auto-requests Administrator):
+   Sign out and sign back in (or restart apps), then press Win + Space to select BigBlueFishIME.
 
 2. Open Settings / Start Server manually:
    - `open-settings.cmd` -> BigBlueFishIME Settings GUI
@@ -138,9 +130,12 @@ BigBlueFishIME v$ver (Windows x86_64 Portable)
      .\.venv\Scripts\python.exe tools\fetch_assets.py
    Then run `pet\启动桌宠.cmd`.
 
-4. Unregister before deleting this folder (Run as Administrator):
-   Right-click `unregister-ime.cmd` -> Run as administrator.
-   User config and learning data in %APPDATA%\BigBlueFishIME will remain intact.
+4. One-click Uninstall (Double-click `uninstall.cmd`, auto-requests Administrator):
+   Automatically stops IME/Settings/Pet, unregisters 64-bit & 32-bit TSF DLLs,
+   removes autostart & system icon, asks whether to keep or delete personal data
+   (%APPDATA%\BigBlueFishIME, %LOCALAPPDATA%\BigBlueFishIME & DeepSeek API key),
+   and removes this portable folder (locked DLLs are auto-deleted on next reboot).
+   CLI flags: `uninstall.cmd -KeepData -Quiet` or `uninstall.cmd -PurgeData -Quiet`.
 
 5. Optional full dictionary data:
    Place generated dict.qj / lm.qj / glossary-en.qj / glossary-zh.qj / english.qj into `data\generated\`.

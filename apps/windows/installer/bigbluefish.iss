@@ -89,12 +89,14 @@ Filename: "{syswow64}\regsvr32.exe"; Parameters: "/s ""{app}\{#TsfDll32}"""; Fla
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/im bigbluefish-server.exe /f"; Flags: runhidden; RunOnceId: "KillServer"
 Filename: "{sys}\taskkill.exe"; Parameters: "/im bigbluefish-settings.exe /f"; Flags: runhidden; RunOnceId: "KillSettings"
+Filename: "{sys}\reg.exe"; Parameters: "delete ""HKCU\Software\Microsoft\Windows\CurrentVersion\Run"" /v BigBlueFishPet /f"; Flags: runhidden; RunOnceId: "DelPetRun"
 Filename: "{sys}\regsvr32.exe"; Parameters: "/u /s ""{app}\{#TsfDll}"""; Flags: runhidden; RunOnceId: "UnregDll"
 Filename: "{syswow64}\regsvr32.exe"; Parameters: "/u /s ""{app}\{#TsfDll32}"""; Flags: runhidden skipifdoesntexist; RunOnceId: "UnregDll32"
 
 [UninstallDelete]
 Type: files; Name: "{app}\bigbluefish_tsf-*.dll"
 Type: files; Name: "{app}\bigbluefish-server.old-*.exe"
+Type: filesandordirs; Name: "{commonappdata}\BigBlueFishIME"
 Type: filesandordirs; Name: "{localappdata}\BigBlueFishIME\logs"
 
 [Code]
@@ -190,9 +192,20 @@ begin
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  ResultCode: Integer;
 begin
   if CurUninstallStep = usUninstall then
     RetireServerExe;
+  if (CurUninstallStep = usPostUninstall) and (not UninstallSilent) then
+  begin
+    if MsgBox('是否同时删除个人配置、词频学习数据与缓存目录（%APPDATA%\BigBlueFishIME 与 %LOCALAPPDATA%\BigBlueFishIME）？' + #13#10 + '点「否」将保留个人数据以便日后重装。', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    begin
+      DelTree(ExpandConstant('{userappdata}\BigBlueFishIME'), True, True, True);
+      DelTree(ExpandConstant('{localappdata}\BigBlueFishIME'), True, True, True);
+      Exec(ExpandConstant('{sys}\cmdkey.exe'), '/delete:BigBlueFishIME/DeepSeek', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    end;
+  end;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
