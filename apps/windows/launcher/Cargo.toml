@@ -1,0 +1,31 @@
+[package]
+name = "bbf-windows-launcher"
+description = "BigBlueFishIME（大肥鱼输入法）主启动程序：一键启动后台服务，首次运行自动完成 TSF 绑定、权限配置与开机自启"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "BigBlueFishIME"
+path = "src/main.rs"
+
+[build-dependencies]
+embed-manifest.workspace = true
+
+[target."cfg(windows)".build-dependencies]
+winresource = "0.1.31"
+
+[target."cfg(windows)".dependencies]
+windows-registry.workspace = true
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[lints]
+workspace = true

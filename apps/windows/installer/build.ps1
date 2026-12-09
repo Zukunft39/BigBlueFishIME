@@ -1,4 +1,4 @@
-# Build BigBlueFishIME Windows binaries (and optional Inno Setup installer).
+# Build BigBlueFishIME Windows binaries (and optional NSIS installer).
 # ASCII-only for Windows PowerShell 5.1 compatibility.
 [CmdletBinding()]
 param(
@@ -10,7 +10,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-$Iss  = Join-Path $PSScriptRoot 'bigbluefish.iss'
+$Nsi  = Join-Path $PSScriptRoot 'bigbluefish.nsi'
 
 $env:BIGBLUEFISH_UIACCESS = if ($Sign) { '1' } else { '0' }
 
@@ -18,7 +18,7 @@ if (-not $SkipBuild) {
     Write-Host 'Building BigBlueFishIME release binaries...' -ForegroundColor Cyan
     Push-Location $Repo
     try {
-        cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-settings -p bbf-dict-convert -p bigbluefish-cli -p bbf-windows-wizard
+        cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-settings -p bbf-dict-convert -p bigbluefish-cli -p bbf-windows-launcher
         if ($LASTEXITCODE -ne 0) { throw "cargo build failed (exit $LASTEXITCODE)" }
         if ($With32Bit) {
             cargo build --release -p bbf-windows-tsf --target i686-pc-windows-msvc
@@ -28,21 +28,22 @@ if (-not $SkipBuild) {
 }
 
 if ($Installer) {
-    $iscc = (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
-    if (-not $iscc) {
+    $makensis = (Get-Command makensis -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
+    if (-not $makensis) {
         $candidates = @(
-            'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
-            'C:\Program Files\Inno Setup 6\ISCC.exe',
-            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+            "$env:LOCALAPPDATA\Programs\NSIS\makensis.exe",
+            'C:\Program Files (x86)\NSIS\makensis.exe',
+            'C:\Program Files\NSIS\makensis.exe'
         )
-        $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+        $makensis = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
     }
-    if (-not $iscc) { throw 'Inno Setup (ISCC.exe) not found.' }
+    if (-not $makensis) { throw 'NSIS (makensis.exe) not found.' }
     $cargoToml = Get-Content (Join-Path $Repo 'apps\windows\server\Cargo.toml') -Raw
     $ver = if ($cargoToml -match 'version\s*=\s*"([^"]+)"') { $Matches[1] } else { '0.1.0' }
-    $numVer = ($ver -split '-')[0]
-    & $iscc "/DAppVersion=$ver" "/DAppVersionNumeric=$numVer" $Iss
-    if ($LASTEXITCODE -ne 0) { throw "ISCC failed (exit $LASTEXITCODE)" }
+    $numVer = (($ver -split '-')[0] + '.0')
+    New-Item -ItemType Directory -Force -Path (Join-Path $Repo 'dist') | Out-Null
+    & $makensis /INPUTCHARSET UTF8 "/DAPP_VERSION=$ver" "/DAPP_VERSION_NUM=$numVer" $Nsi
+    if ($LASTEXITCODE -ne 0) { throw "makensis failed (exit $LASTEXITCODE)" }
 }
 
 Write-Host 'Build completed successfully.' -ForegroundColor Green

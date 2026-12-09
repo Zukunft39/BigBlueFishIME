@@ -1,4 +1,4 @@
-﻿# Package BigBlueFishIME into x86_64 setup .exe and portable .zip under dist/.
+﻿# Package BigBlueFishIME into x86_64 NSIS setup .exe and portable .zip under dist/.
 # ASCII-only for Windows PowerShell 5.1 compatibility.
 [CmdletBinding()]
 param(
@@ -8,45 +8,64 @@ param(
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Dist = Join-Path $Repo 'dist'
+$InstTmp = Join-Path $Repo 'target\installer'
 $StageRoot = Join-Path $Repo 'target\portable-stage'
 $Release = Join-Path $Repo 'target\release'
 $Release32 = Join-Path $Repo 'target\i686-pc-windows-msvc\release'
 
 $cargoToml = Get-Content (Join-Path $Repo 'apps\windows\server\Cargo.toml') -Raw -Encoding UTF8
 $ver = if ($cargoToml -match 'version\s*=\s*"([^"]+)"') { $Matches[1] } else { '0.1.0' }
-$numVer = ($ver -split '-')[0]
+$numVer = (($ver -split '-')[0] + '.0')
 
 if (-not $SkipBuild) {
     & (Join-Path $Repo 'apps\windows\installer\build.ps1') -With32Bit
 }
 
-New-Item -ItemType Directory -Force -Path $Dist | Out-Null
+New-Item -ItemType Directory -Force -Path $Dist, $InstTmp | Out-Null
 
-# 1) Build Inno Setup x86_64 installer (.exe)
-$iscc = (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
-if (-not $iscc) {
+# Locate NSIS compiler (makensis.exe)
+$makensis = (Get-Command makensis -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
+if (-not $makensis) {
     $candidates = @(
-        'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
-        'C:\Program Files\Inno Setup 6\ISCC.exe',
-        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+        "$env:LOCALAPPDATA\Programs\NSIS\makensis.exe",
+        'C:\Program Files (x86)\NSIS\makensis.exe',
+        'C:\Program Files\NSIS\makensis.exe'
     )
-    $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    $makensis = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
-if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) not found.' }
+if (-not $makensis) { throw 'NSIS (makensis.exe) not found.' }
 
-$iss = Join-Path $Repo 'apps\windows\installer\bigbluefish.iss'
-& $iscc "/DAppVersion=$ver" "/DAppVersionNumeric=$numVer" "/O$Dist" $iss
-if ($LASTEXITCODE -ne 0) { throw "ISCC failed (exit $LASTEXITCODE)" }
-
+# 1) Build standard x86_64 installer (.exe) using native NSIS Modern UI 2
 $setupExe = Join-Path $Dist "bigbluefish-ime-$ver-windows-x86_64-setup.exe"
+$setupNsi = Join-Path $Repo 'apps\windows\installer\bigbluefish.nsi'
+& $makensis /INPUTCHARSET UTF8 "/DAPP_VERSION=$ver" "/DAPP_VERSION_NUM=$numVer" "/DOUT_FILE=$setupExe" $setupNsi
+if ($LASTEXITCODE -ne 0) { throw "NSIS setup compile failed (exit $LASTEXITCODE)" }
 
-# 2) Build Portable ZIP
+# 2) Build standalone native NSIS uninstaller (uninstall.exe) for Portable ZIP
+$genExe = Join-Path $InstTmp 'gen-portable-uninst.exe'
+$portableUninst = Join-Path $InstTmp 'portable-uninstall.exe'
+if (Test-Path $portableUninst) { Remove-Item -LiteralPath $portableUninst -Force }
+$uninstNsi = Join-Path $Repo 'apps\windows\installer\portable-uninstaller.nsi'
+& $makensis /INPUTCHARSET UTF8 "/DAPP_VERSION=$ver" "/DGEN_OUT=$genExe" "/DUNINST_OUT=$portableUninst" $uninstNsi
+if ($LASTEXITCODE -ne 0) { throw "NSIS portable uninstaller compile failed (exit $LASTEXITCODE)" }
+
+$prevCompat = $env:__COMPAT_LAYER
+$env:__COMPAT_LAYER = 'RunAsInvoker'
+try {
+    $proc = Start-Process -FilePath $genExe -ArgumentList '/S' -Wait -PassThru
+    if ($proc.ExitCode -ne 0) { throw "Uninstaller generator failed (exit $($proc.ExitCode))" }
+} finally {
+    $env:__COMPAT_LAYER = $prevCompat
+}
+if (-not (Test-Path $portableUninst)) { throw "Generated portable uninstaller missing: $portableUninst" }
+
+# 3) Assemble Portable ZIP
 $pkgDirName = "BigBlueFishIME-$ver-windows-x86_64-portable"
 $stage = Join-Path $StageRoot $pkgDirName
 if (Test-Path $StageRoot) { Remove-Item -LiteralPath $StageRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-foreach ($bin in @('bigbluefish-server.exe', 'bigbluefish_tsf.dll', 'bigbluefish-settings.exe', 'bigbluefish-install.exe', 'bigbluefish-uninstall.exe', 'bbf-dict-convert.exe', 'bigbluefish-cli.exe')) {
+foreach ($bin in @('BigBlueFishIME.exe', 'bigbluefish-server.exe', 'bigbluefish_tsf.dll', 'bigbluefish-settings.exe', 'bbf-dict-convert.exe', 'bigbluefish-cli.exe')) {
     $src = Join-Path $Release $bin
     if (-not (Test-Path $src)) { throw "Missing release artifact: $src" }
     Copy-Item $src $stage -Force
@@ -57,6 +76,7 @@ if (Test-Path $dll32) {
     Copy-Item $dll32 (Join-Path $stage 'bigbluefish_tsf-x86.dll') -Force
 }
 
+Copy-Item $portableUninst (Join-Path $stage 'uninstall.exe') -Force
 Copy-Item (Join-Path $Repo 'apps\windows\tsf\resources\bigbluefish.ico') $stage -Force
 foreach ($doc in @('LICENSE', 'NOTICE.md', 'README.md')) {
     Copy-Item (Join-Path $Repo $doc) $stage -Force
@@ -86,31 +106,26 @@ foreach ($a in @('domain-en.tsv', 'domain-words.tsv', 'icon.ico', 'icon.png', 'l
     Copy-Item (Join-Path $Repo "pet\assets\$a") (Join-Path $petDst 'assets') -Force
 }
 
-# Portable helper docs & launchers
 $utf8Bom = New-Object System.Text.UTF8Encoding($true)
-$startServerCmd = "@echo off`r`nstart `"`" `"%~dp0bigbluefish-server.exe`"`r`n"
-[System.IO.File]::WriteAllText((Join-Path $stage 'start-server.cmd'), $startServerCmd, (New-Object System.Text.UTF8Encoding($false)))
-
-$openSettingsCmd = "@echo off`r`nstart `"`" `"%~dp0bigbluefish-settings.exe`"`r`n"
-[System.IO.File]::WriteAllText((Join-Path $stage 'open-settings.cmd'), $openSettingsCmd, (New-Object System.Text.UTF8Encoding($false)))
-
 $readmeTxt = @"
 BigBlueFishIME v$ver (Windows x86_64 Portable)
 ==============================================
 
-1. Classic GUI Installer (Double-click `bigbluefish-install.exe`, auto-requests Administrator):
-   Opens the native Windows install wizard where you can choose what to configure:
-   - Configure UWP AppContainer permissions and register 64-bit & 32-bit TSF DLLs
-   - Install system IME icon to %ProgramData%\BigBlueFishIME
-   - Enable auto-start at Windows sign-in
-   - Create Desktop shortcut for BigBlueFishIME Settings
-   - Launch BigBlueFishIME background server immediately
-   Sign out and sign back in (or restart apps), then press Win + Space to select BigBlueFishIME.
-   Silent CLI flags: `bigbluefish-install.exe /S [--no-autostart] [--no-shortcut] [--no-launch]`.
+1. Start BigBlueFishIME (Double-click `BigBlueFishIME.exe`):
+   - First launch automatically requests Administrator once to bind the 64-bit & 32-bit
+     TSF input method, set UWP AppContainer permissions, copy the system icon, enable
+     auto-start at Windows sign-in, and start the background server.
+   - Sign out and sign back in (or restart target apps), then press Win + Space to select
+     BigBlueFishIME.
+   - Subsequent double-clicks start the server if needed and open BigBlueFishIME Settings
+     without asking for UAC.
 
-2. Open Settings / Start Server manually:
-   - `open-settings.cmd` -> BigBlueFishIME Settings GUI
-   - `start-server.cmd`  -> Start background IME server
+2. Uninstall (Double-click `uninstall.exe`):
+   - Opens the native Windows NSIS Uninstall Wizard (Welcome -> Select Components ->
+     Confirm -> Progress -> Finish).
+   - Stops IME/Settings processes, unregisters 64-bit & 32-bit TSF DLLs, removes auto-start
+     and shortcuts, and optionally deletes this portable folder, personal data
+     (%APPDATA% / %LOCALAPPDATA%), and saved DeepSeek API credential.
 
 3. Desktop Pet (Optional, requires uv / Python 3.13):
    Open PowerShell in `pet\`:
@@ -118,16 +133,7 @@ BigBlueFishIME v$ver (Windows x86_64 Portable)
      .\.venv\Scripts\python.exe tools\fetch_assets.py
    Then run `pet\启动桌宠.cmd`.
 
-4. Classic GUI Uninstaller (Double-click `bigbluefish-uninstall.exe`, auto-requests Administrator):
-   Opens the native Windows uninstall wizard where you can choose what to remove:
-   - Stop IME / Settings / Pet processes and unregister 64-bit & 32-bit TSF DLLs
-   - Remove desktop pet autostart entry and system icon (%ProgramData%\BigBlueFishIME)
-   - Remove this portable folder (locked DLLs are auto-deleted on next reboot)
-   - Optionally delete personal config/learning data (%APPDATA% / %LOCALAPPDATA%)
-   - Optionally delete saved DeepSeek API credential in Windows Credential Manager
-   Silent CLI flags: `bigbluefish-uninstall.exe /S [--purge-data] [--keep-folder]`.
-
-5. Optional full dictionary data:
+4. Optional full dictionary data:
    Place generated dict.qj / lm.qj / glossary-en.qj / glossary-zh.qj / english.qj into `data\generated\`.
    Without them, the IME starts with the bundled sample dictionary in `assets\sample\`.
 "@
@@ -137,7 +143,7 @@ $portableZip = Join-Path $Dist "bigbluefish-ime-$ver-windows-x86_64-portable.zip
 if (Test-Path $portableZip) { Remove-Item -LiteralPath $portableZip -Force }
 Compress-Archive -Path $stage -DestinationPath $portableZip -CompressionLevel Optimal
 
-# 3) Write SHA256SUMS.txt
+# 4) Write SHA256SUMS.txt
 $hashes = @($setupExe, $portableZip) | ForEach-Object {
     $h = (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLower()
     "$h  $(Split-Path $_ -Leaf)"

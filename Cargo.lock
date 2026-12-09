@@ -466,6 +466,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bbf-windows-launcher"
+version = "0.1.0"
+dependencies = [
+ "embed-manifest",
+ "windows",
+ "windows-registry",
+ "winresource",
+]
+
+[[package]]
 name = "bbf-windows-server"
 version = "0.1.0"
 dependencies = [
@@ -504,16 +514,6 @@ dependencies = [
  "windows",
  "windows-core",
  "windows-registry",
-]
-
-[[package]]
-name = "bbf-windows-wizard"
-version = "0.1.0"
-dependencies = [
- "embed-manifest",
- "windows",
- "windows-registry",
- "winresource",
 ]
 
 [[package]]

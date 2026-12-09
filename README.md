@@ -38,7 +38,7 @@
 
 - Rust `1.96.0`（见 `rust-toolchain.toml`）+ Visual Studio C++ 生成工具 + Windows 10/11 SDK
 - Python 3.13 + [uv](https://github.com/astral-sh/uv)（运行桌宠用）
-- （可选）Inno Setup 6（仅打包 `.exe` 安装程序时需要）
+- （可选）NSIS 3.x（仅打包 `.exe` 标准安装程序与便携版原生卸载程序时需要）
 
 ### 1. 编译输入法
 
@@ -49,7 +49,7 @@
 .\apps\windows\installer\build.ps1
 
 # 或直接使用 Cargo
-cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-settings -p bbf-dict-convert -p bigbluefish-cli
+cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-settings -p bbf-dict-convert -p bigbluefish-cli -p bbf-windows-launcher
 ```
 
 ### 2. 安装与注册（管理员 PowerShell）
@@ -85,8 +85,8 @@ BigBlueFishIME/
 │   ├── windows/
 │   │   ├── server/          # bigbluefish-server.exe：输入法引擎宿主、IPC、候选窗与桌宠事件推送
 │   │   ├── tsf/             # bigbluefish_tsf.dll：Windows TSF COM 文本服务外壳
-│   │   ├── wizard/          # bigbluefish-install.exe / bigbluefish-uninstall.exe：经典图形化安装与卸载向导
-│   │   └── installer/       # Inno Setup 安装脚本与构建脚本
+│   │   ├── launcher/        # BigBlueFishIME.exe：主启动程序（双击启动、首次自动绑定 TSF 与开机自启）
+│   │   └── installer/       # 原生 NSIS Modern UI 2 安装脚本与便携版卸载向导脚本
 │   ├── settings/            # bigbluefish-settings.exe：纯 Rust 图形设置程序（基于 bamboo-slip）
 │   └── cli/                 # bigbluefish-cli.exe：命令行引擎评测与回归验证工具
 ├── crates/

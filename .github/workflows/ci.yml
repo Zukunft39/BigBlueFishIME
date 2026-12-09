@@ -37,7 +37,7 @@ jobs:
         run: cargo test --workspace
 
       - name: Build Windows binaries
-        run: cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-settings -p bbf-dict-convert -p bigbluefish-cli -p bbf-windows-wizard
+        run: cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-settings -p bbf-dict-convert -p bigbluefish-cli -p bbf-windows-launcher
 
   pet-syntax:
     runs-on: windows-latest
