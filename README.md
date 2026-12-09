@@ -56,10 +56,10 @@ cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-se
 
 ```powershell
 # 安装到 C:\Program Files\BigBlueFishIME 并注册 TSF 文本服务
-.\scripts\install.ps1
+.\scripts\install.cmd
 
 # 卸载（保留 %APPDATA%\BigBlueFishIME 用户数据）
-.\scripts\uninstall.ps1
+.\scripts\uninstall.cmd
 ```
 
 安装完成后注销重新登录（或重启应用）即可在 `Win + 空格` 输入法列表中切换到 **大肥鱼输入法**。如需生成独立安装包，可运行 `.\apps\windows\installer\build.ps1 -With32Bit -Installer`。

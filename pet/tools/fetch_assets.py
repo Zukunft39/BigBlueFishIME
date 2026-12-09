@@ -3,6 +3,7 @@ import hashlib, json, pathlib, sys, urllib.parse, urllib.request
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).parent.parent
 OUT = ROOT / "assets" / "clips"; LOCK = ROOT / "assets" / "lock.json"
+OUT.mkdir(parents=True, exist_ok=True)
 REPO = "Bai-Cute/big-blue-fish-desktop-pet"; BASE = "code/BigBlueFish.Windows/assets/fish/"
 WANT = ["待机呼吸休闲", "东张西望", "点击回应-傲娇生气", "点击回应-元气挥手", "点击回应-害羞惊讶",
         "点击回应-开心跃动", "点击回应-挠痒咯咯笑", "被鼠标拖拽悬空反馈"]
