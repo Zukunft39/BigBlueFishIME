@@ -1,5 +1,6 @@
 # ---- Rust / Build ----
 /target
+/dist
 **/*.rs.bk
 .DS_Store
 .env

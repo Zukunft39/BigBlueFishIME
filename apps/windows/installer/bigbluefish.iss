@@ -1,4 +1,4 @@
-; BigBlueFishIME（大肥鱼输入法）Windows 安装脚本（Inno Setup）。
+﻿; BigBlueFishIME（大肥鱼输入法）Windows 安装脚本（Inno Setup）。
 ; 独立安装到 Program Files\BigBlueFishIME，不依赖其他输入法。
 
 #ifndef AppVersion
@@ -38,7 +38,7 @@ SolidCompression=yes
 WizardStyle=modern
 
 [Languages]
-Name: "chs"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
 FinishedLabel=安装完成。请注销后重新登录（或重启电脑），大肥鱼输入法才会在所有应用里生效。%n%n不方便注销的话，先关掉再重新打开要打字的应用也可以。
@@ -56,7 +56,22 @@ Source: "{#Repo}\assets\emoji\emoji-zh.tsv"; DestDir: "{app}\assets\emoji"; Flag
 Source: "{#Repo}\assets\emoji\emoji-en.tsv"; DestDir: "{app}\assets\emoji"; Flags: ignoreversion
 Source: "{#Repo}\assets\levels\levels-en.tsv"; DestDir: "{app}\assets\levels"; Flags: ignoreversion
 Source: "{#Repo}\assets\levels\levels-ja.tsv"; DestDir: "{app}\assets\levels"; Flags: ignoreversion
-Source: "{#Repo}\assets\sample\dict.tsv"; DestDir: "{app}\assets\sample"; Flags: ignoreversion
+Source: "{#Repo}\assets\sample\*"; DestDir: "{app}\assets\sample"; Flags: ignoreversion
+Source: "{#Repo}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Repo}\NOTICE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Repo}\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Repo}\pet\pyproject.toml"; DestDir: "{app}\pet"; Flags: ignoreversion
+Source: "{#Repo}\pet\uv.lock"; DestDir: "{app}\pet"; Flags: ignoreversion
+Source: "{#Repo}\pet\run_pet.pyw"; DestDir: "{app}\pet"; Flags: ignoreversion
+Source: "{#Repo}\pet\启动桌宠.cmd"; DestDir: "{app}\pet"; Flags: ignoreversion
+Source: "{#Repo}\pet\来源与许可.md"; DestDir: "{app}\pet"; Flags: ignoreversion
+Source: "{#Repo}\pet\pet\*.py"; DestDir: "{app}\pet\pet"; Flags: ignoreversion
+Source: "{#Repo}\pet\tools\*.py"; DestDir: "{app}\pet\tools"; Flags: ignoreversion
+Source: "{#Repo}\pet\assets\domain-en.tsv"; DestDir: "{app}\pet\assets"; Flags: ignoreversion
+Source: "{#Repo}\pet\assets\domain-words.tsv"; DestDir: "{app}\pet\assets"; Flags: ignoreversion
+Source: "{#Repo}\pet\assets\icon.ico"; DestDir: "{app}\pet\assets"; Flags: ignoreversion
+Source: "{#Repo}\pet\assets\icon.png"; DestDir: "{app}\pet\assets"; Flags: ignoreversion
+Source: "{#Repo}\pet\assets\lock.json"; DestDir: "{app}\pet\assets"; Flags: ignoreversion
 Source: "{#Repo}\target\installer\onnxruntime\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion uninsrestartdelete skipifsourcedoesntexist
 Source: "{#Repo}\target\installer\onnxruntime\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#Repo}\target\release\bigbluefish-server.exe"; DestDir: "{app}"; Flags: ignoreversion
