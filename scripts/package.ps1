@@ -46,7 +46,7 @@ $stage = Join-Path $StageRoot $pkgDirName
 if (Test-Path $StageRoot) { Remove-Item -LiteralPath $StageRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-foreach ($bin in @('bigbluefish-server.exe', 'bigbluefish_tsf.dll', 'bigbluefish-settings.exe', 'bbf-dict-convert.exe', 'bigbluefish-cli.exe')) {
+foreach ($bin in @('bigbluefish-server.exe', 'bigbluefish_tsf.dll', 'bigbluefish-settings.exe', 'bigbluefish-install.exe', 'bigbluefish-uninstall.exe', 'bbf-dict-convert.exe', 'bigbluefish-cli.exe')) {
     $src = Join-Path $Release $bin
     if (-not (Test-Path $src)) { throw "Missing release artifact: $src" }
     Copy-Item $src $stage -Force
@@ -86,27 +86,8 @@ foreach ($a in @('domain-en.tsv', 'domain-words.tsv', 'icon.ico', 'icon.png', 'l
     Copy-Item (Join-Path $Repo "pet\assets\$a") (Join-Path $petDst 'assets') -Force
 }
 
-# Portable helper scripts
+# Portable helper docs & launchers
 $utf8Bom = New-Object System.Text.UTF8Encoding($true)
-$registerCmd = @"
-@echo off
-chcp 65001 >nul
-echo [BigBlueFishIME] Registering TSF DLL (auto-elevating via UAC if needed)...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Start-Process -FilePath '%~f0' -Verb RunAs; exit 99 }"
-if errorlevel 99 exit /b 0
-icacls "%~dp0." /grant *S-1-15-2-1:(OI)(CI)RX /T /C /Q >nul 2>&1
-regsvr32 /s "%~dp0bigbluefish_tsf.dll"
-if exist "%~dp0bigbluefish_tsf-x86.dll" %SystemRoot%\SysWOW64\regsvr32.exe /s "%~dp0bigbluefish_tsf-x86.dll"
-start "" "%~dp0bigbluefish-server.exe"
-echo Done! Please sign out and back in (or restart target apps), then switch with Win+Space.
-pause
-"@
-[System.IO.File]::WriteAllText((Join-Path $stage 'register-ime.cmd'), $registerCmd, (New-Object System.Text.UTF8Encoding($false)))
-
-Copy-Item (Join-Path $Repo 'scripts\uninstall-portable.ps1') (Join-Path $stage 'uninstall-portable.ps1') -Force
-$uninstallCmd = "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0uninstall-portable.ps1`" %*`r`n"
-[System.IO.File]::WriteAllText((Join-Path $stage 'uninstall.cmd'), $uninstallCmd, (New-Object System.Text.UTF8Encoding($false)))
-
 $startServerCmd = "@echo off`r`nstart `"`" `"%~dp0bigbluefish-server.exe`"`r`n"
 [System.IO.File]::WriteAllText((Join-Path $stage 'start-server.cmd'), $startServerCmd, (New-Object System.Text.UTF8Encoding($false)))
 
@@ -117,8 +98,15 @@ $readmeTxt = @"
 BigBlueFishIME v$ver (Windows x86_64 Portable)
 ==============================================
 
-1. Register IME (Double-click `register-ime.cmd`, auto-requests Administrator):
+1. Classic GUI Installer (Double-click `bigbluefish-install.exe`, auto-requests Administrator):
+   Opens the native Windows install wizard where you can choose what to configure:
+   - Configure UWP AppContainer permissions and register 64-bit & 32-bit TSF DLLs
+   - Install system IME icon to %ProgramData%\BigBlueFishIME
+   - Enable auto-start at Windows sign-in
+   - Create Desktop shortcut for BigBlueFishIME Settings
+   - Launch BigBlueFishIME background server immediately
    Sign out and sign back in (or restart apps), then press Win + Space to select BigBlueFishIME.
+   Silent CLI flags: `bigbluefish-install.exe /S [--no-autostart] [--no-shortcut] [--no-launch]`.
 
 2. Open Settings / Start Server manually:
    - `open-settings.cmd` -> BigBlueFishIME Settings GUI
@@ -130,12 +118,14 @@ BigBlueFishIME v$ver (Windows x86_64 Portable)
      .\.venv\Scripts\python.exe tools\fetch_assets.py
    Then run `pet\启动桌宠.cmd`.
 
-4. One-click Uninstall (Double-click `uninstall.cmd`, auto-requests Administrator):
-   Automatically stops IME/Settings/Pet, unregisters 64-bit & 32-bit TSF DLLs,
-   removes autostart & system icon, asks whether to keep or delete personal data
-   (%APPDATA%\BigBlueFishIME, %LOCALAPPDATA%\BigBlueFishIME & DeepSeek API key),
-   and removes this portable folder (locked DLLs are auto-deleted on next reboot).
-   CLI flags: `uninstall.cmd -KeepData -Quiet` or `uninstall.cmd -PurgeData -Quiet`.
+4. Classic GUI Uninstaller (Double-click `bigbluefish-uninstall.exe`, auto-requests Administrator):
+   Opens the native Windows uninstall wizard where you can choose what to remove:
+   - Stop IME / Settings / Pet processes and unregister 64-bit & 32-bit TSF DLLs
+   - Remove desktop pet autostart entry and system icon (%ProgramData%\BigBlueFishIME)
+   - Remove this portable folder (locked DLLs are auto-deleted on next reboot)
+   - Optionally delete personal config/learning data (%APPDATA% / %LOCALAPPDATA%)
+   - Optionally delete saved DeepSeek API credential in Windows Credential Manager
+   Silent CLI flags: `bigbluefish-uninstall.exe /S [--purge-data] [--keep-folder]`.
 
 5. Optional full dictionary data:
    Place generated dict.qj / lm.qj / glossary-en.qj / glossary-zh.qj / english.qj into `data\generated\`.

@@ -23,6 +23,7 @@ BigBlueFishIME 是面向 **Windows 10/11** 的独立中英双语学习输入法�
 - `crates/bamboo-slip` / `crates/bamboo-slip-i18n`：独立自绘 UI 引擎与编译期嵌入的多语言库。
 - `apps/windows/server`：`bigbluefish-server.exe`，持有 `Engine`、命名管道服务、自绘候选窗/状态条，以及 `pet_events` 桌宠事件推送模块。
 - `apps/windows/tsf`：`bigbluefish_tsf.dll`，Windows TSF COM 文本服务外壳（独立 CLSID / Profile GUID，不带核心引擎依赖树）。
+- `apps/windows/wizard`：`bigbluefish-install.exe` 与 `bigbluefish-uninstall.exe`，原生 Win32 经典图形化安装与卸载向导程序（共用向导 UI，Release 自动 UAC 提权，支持便携版与可选个人数据清理）。
 - `apps/settings`：`bigbluefish-settings.exe`，基于 `bamboo-slip` 的纯 Rust 图形设置程序，读写 `%APPDATA%\BigBlueFishIME\config.toml`。
 - `apps/cli`：`bigbluefish-cli.exe`，命令行引擎查询与评测工具。
 - `tools/dict-convert`、`tools/gloss-gen`：词库与释义表打包/生成工具。

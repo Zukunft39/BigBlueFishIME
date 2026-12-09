@@ -18,7 +18,7 @@ if (-not $SkipBuild) {
     Write-Host 'Building BigBlueFishIME release binaries...' -ForegroundColor Cyan
     Push-Location $Repo
     try {
-        cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-settings -p bbf-dict-convert -p bigbluefish-cli
+        cargo build --release -p bbf-windows-server -p bbf-windows-tsf -p bigbluefish-settings -p bbf-dict-convert -p bigbluefish-cli -p bbf-windows-wizard
         if ($LASTEXITCODE -ne 0) { throw "cargo build failed (exit $LASTEXITCODE)" }
         if ($With32Bit) {
             cargo build --release -p bbf-windows-tsf --target i686-pc-windows-msvc

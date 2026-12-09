@@ -16,6 +16,7 @@ members = [
     "crates/bamboo-slip-i18n",
     "apps/windows/server",
     "apps/windows/tsf",
+    "apps/windows/wizard",
     "apps/settings",
     "apps/cli",
     "tools/dict-convert",

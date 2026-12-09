@@ -85,6 +85,7 @@ BigBlueFishIME/
 │   ├── windows/
 │   │   ├── server/          # bigbluefish-server.exe：输入法引擎宿主、IPC、候选窗与桌宠事件推送
 │   │   ├── tsf/             # bigbluefish_tsf.dll：Windows TSF COM 文本服务外壳
+│   │   ├── wizard/          # bigbluefish-install.exe / bigbluefish-uninstall.exe：经典图形化安装与卸载向导
 │   │   └── installer/       # Inno Setup 安装脚本与构建脚本
 │   ├── settings/            # bigbluefish-settings.exe：纯 Rust 图形设置程序（基于 bamboo-slip）
 │   └── cli/                 # bigbluefish-cli.exe：命令行引擎评测与回归验证工具
